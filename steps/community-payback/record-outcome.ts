@@ -79,9 +79,7 @@ export async function adjustTravelTime(page: Page, hours: number, minutes: numbe
     await expect(success.or(validationError).first()).toBeVisible()
     if (await validationError.isVisible()) {
         const message = await validationError.innerText()
-        if (
-            /Credited minutes of '[^']+' exceeds the remaining time required of '[^']+'/.test(message)
-        ) {
+        if (/Credited minutes of '[^']+' exceeds the remaining time required of '[^']+'/.test(message)) {
             console.log(`Skipping appointment: ${message}`)
             await page.getByRole('link', { name: 'Back', exact: true }).click()
             return false
