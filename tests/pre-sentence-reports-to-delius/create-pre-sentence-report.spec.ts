@@ -103,12 +103,12 @@ test('Create a pre-sentence report', async ({ page }) => {
 
     // - Review progress and sign your report
     await expect(pageTitle).toContainText(/Review your progress/)
-    await popup.locator('ol').getByRole('link', { name: 'Sign and lock your report' }).click()
-    await expect(pageTitle).toContainText(/Sign and lock your report/)
+    await popup.locator('ol').getByRole('link', { name: 'Sign your report' }).click()
+    await expect(pageTitle).toContainText(/Sign your report/)
     await popup.locator('#signReportName').fill(faker.person.fullName())
     await popup.getByLabel(/registered probation officer/i).check()
-    await popup.getByRole('button', { name: 'Submit' }).click()
-    await popup.getByRole('button', { name: 'Sign and lock' }).click()
+    await popup.getByRole('button', { name: 'Sign and complete' }).click()
+    await popup.locator('#confirm-submit').click()
     await expect(popup).toHaveTitle(/Pre-sentence report completed/)
     await popup.close()
 
