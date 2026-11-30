@@ -66,9 +66,9 @@ export async function findAndAdjustTravelTime(
 
 export async function adjustTravelTime(page: Page, hours: number, minutes: number) {
     if (hours === 1) {
-        await page.locator('#time').click()
+        await page.locator('#time-2').check()
     } else {
-        await page.locator('#time-2').click()
+        await page.locator('#time').check()
     }
     await page.getByRole('button', { name: 'Credit travel time' }).click()
 
@@ -79,11 +79,7 @@ export async function adjustTravelTime(page: Page, hours: number, minutes: numbe
     await expect(success.or(validationError).first()).toBeVisible()
     if (await validationError.isVisible()) {
         const message = await validationError.innerText()
-        if (
-            /Validation failure: Credited minutes of '[^']+' exceeds the remaining time required of '[^']+'/.test(
-                message
-            )
-        ) {
+        if (/Credited minutes of '[^']+' exceeds the remaining time required of '[^']+'/.test(message)) {
             console.log(`Skipping appointment: ${message}`)
             await page.getByRole('link', { name: 'Back', exact: true }).click()
             return false
