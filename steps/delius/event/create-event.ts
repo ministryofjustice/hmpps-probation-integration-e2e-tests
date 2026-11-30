@@ -27,6 +27,7 @@ export interface CreateEvent {
         reportType?: string
         mainOffence?: string
         subOffence?: string
+        subOffenceCode?: string
         plea?: string
     }
     date?: Date
@@ -52,6 +53,16 @@ export async function createEvent(page: Page, { crn, allocation, event, date }: 
     await selectOption(page, '#MainOffence\\:selectOneMenu', event.mainOffence, option => !option.startsWith('('))
     if (event.subOffence) {
         await selectOption(page, '#SubOffence\\:selectOneMenu', event.subOffence)
+    } else if (event.subOffenceCode) {
+        if (!/^\d{5}$/.test(event.subOffenceCode)) {
+            throw new Error('Offence sub-category code must contain five digits')
+        }
+        const options = page.locator('#SubOffence\\:selectOneMenu option')
+        const option = options.filter({ hasText: new RegExp(`\\b${event.subOffenceCode}$`) })
+        await expect(option).toHaveCount(1)
+        const label = await option.textContent()
+        if (!label) throw new Error(`Offence sub-category ${event.subOffenceCode} has no label`)
+        await selectOption(page, '#SubOffence\\:selectOneMenu', label)
     }
     createdEvent.court = await selectOption(page, '#Court\\:selectOneMenu')
     await selectOption(page, '#Area\\:selectOneMenu', allocation?.team?.provider)

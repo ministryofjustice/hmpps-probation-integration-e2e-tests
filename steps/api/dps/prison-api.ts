@@ -144,14 +144,14 @@ export const temporaryAbsenceReturn = retry(
 )
 
 export const recallPrisoner = retry(
-    sanitiseError(async (offenderNo: string) => {
+    sanitiseError(async (offenderNo: string, recalledAt: DateTime = DateTime.local()) => {
         await (
             await getContext()
         ).put(`/api/offenders/${offenderNo}/recall`, {
             failOnStatusCode: true,
             data: {
                 prisonId: 'SWI',
-                recallTime: DateTime.local().toISO({ includeOffset: false }),
+                recallTime: recalledAt.toISO({ includeOffset: false }),
                 movementReasonCode: '24',
             },
         })

@@ -1,6 +1,8 @@
 import { APIRequestContext, APIResponse, expect, request } from '@playwright/test'
 import { getToken } from '../auth/get-token'
 
+// op run --account ministryofjustice.1password.eu --env-file=./.env.1password -- env TEST_DIR=./test-data-setup npx playwright test supervision-packages-cases/create-tier-e-non-lifer.spec.ts --headed
+
 async function getContext(): Promise<APIRequestContext> {
     const token = await getToken()
     return request.newContext({
@@ -28,6 +30,18 @@ export async function getCurrentYearAllowance(crn: string): Promise<Allowance> {
     return response.json()
 }
 
+export async function getCurrentPhase(crn: string): Promise<Phase> {
+    const response = await (await getContext()).get(`/case/${crn}/current-phase`)
+    expect(response.ok()).toBeTruthy()
+    return response.json()
+}
+
+interface Phase {
+    supervisionPackage: { code: string; description: string }
+    phase: { code: string; description: string }
+    eventNumber: string
+}
+
 interface CaseDetails {
     name: {
         forename: string
@@ -47,7 +61,7 @@ interface CaseDetails {
             type: {
                 code: string
                 description: string
-                custodial: boolean
+                isCustodial: boolean
             }
             custody: {
                 status: {
@@ -97,5 +111,5 @@ interface Allowance {
         scheduled: number
         completed: number
     }
-    firstYear: boolean
+    isFirstYear: boolean
 }

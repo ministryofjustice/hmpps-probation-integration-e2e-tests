@@ -81,7 +81,8 @@ export const completeSection1NoSexualOffence = async (
     offenceCode?: string,
     offenceSubCode?: string,
     violentSanctions: number = 0,
-    convictionDate?: Date
+    convictionDate?: Date,
+    totalSanctions: number = 1
 ) => {
     if (offenceCode && offenceSubCode) {
         await page.locator('#P6_CT_OFFENCE_CODE_TEXT').fill(offenceCode)
@@ -91,7 +92,7 @@ export const completeSection1NoSexualOffence = async (
     await page.getByRole('link', { name: 'Predictors' }).click()
     await page.getByLabel('Date of first sanction').click()
     await fillDateOasys(page, '#itm_1_8_2', firstOffenceDate)
-    await page.getByLabel('Total number of sanctions for all offences').fill('1')
+    await page.getByLabel('Total number of sanctions for all offences').fill(`${totalSanctions}`)
     await page
         .getByLabel('How many of the total number of sanctions involved violent offences')
         .fill(`${violentSanctions}`)

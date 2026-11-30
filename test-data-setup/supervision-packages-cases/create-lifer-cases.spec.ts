@@ -19,9 +19,8 @@ import { signAndlock } from '../../steps/oasys/layer1-assessment/sign-and-lock'
 import { data } from '../../test-data/test-data'
 
 
-// op run --account ministryofjustice.1password.eu --env-file=./.env.1password -- \
-//   env TEST_DIR=./test-data-setup OASYS_ROSH=low npx playwright test supervision-packages-cases/create-lifer-cases.spec.ts \
-//   -g 6 --headed
+// op run --account ministryofjustice.1password.eu --env-file=./.env.1password -- env TEST_DIR=./test-data-setup npx playwright test supervision-packages-cases/create-lifer-cases.spec.ts -g 5 --headed
+
 // Set OASYS_ROSH to high for a high RoSH assessment; it defaults to low.
 const rosh = process.env.OASYS_ROSH ?? 'low'
 if (rosh !== 'low' && rosh !== 'high') {

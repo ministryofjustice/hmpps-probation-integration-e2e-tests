@@ -38,10 +38,11 @@ export const createLayer1CompleteAssessment = async (
     sexualOffence: boolean = false,
     offenceCode?: string,
     offenceSubCode?: string,
-    lowRiskMurderConvictionDate?: Date
+    lowRiskConvictionDate?: Date,
+    predictorInputs?: { firstSanctionDate: Date; totalSanctions: number; violentSanctions: number }
 ) => {
     let providerEstablishmentPageExists = false
-    const lowRisk = !!lowRiskMurderConvictionDate && !highRoshScore
+    const lowRisk = !!lowRiskConvictionDate && !highRoshScore
 
     try {
         // Check if the 'Provider/Establishment' page exists within a timeout of 5000 milliseconds (5 seconds)
@@ -91,11 +92,14 @@ export const createLayer1CompleteAssessment = async (
     } else {
         await completeSection1NoSexualOffence(
             page,
-            lowRiskMurderConvictionDate ?? DateTime.fromJSDate(person.dob).plus({ years: 15 }).toJSDate(),
+            predictorInputs?.firstSanctionDate ??
+                lowRiskConvictionDate ??
+                DateTime.fromJSDate(person.dob).plus({ years: 15 }).toJSDate(),
             offenceCode,
             offenceSubCode,
-            lowRiskMurderConvictionDate ? 1 : 0,
-            lowRiskMurderConvictionDate
+            predictorInputs?.violentSanctions ?? (lowRiskConvictionDate ? 1 : 0),
+            lowRiskConvictionDate,
+            predictorInputs?.totalSanctions
         )
     }
 
