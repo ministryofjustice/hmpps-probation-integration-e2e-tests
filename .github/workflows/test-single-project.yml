@@ -18,6 +18,7 @@ on:
           - '["arns-and-delius"]'
           - '["assessment-summary-and-delius"]'
           - '["breach-notice-and-delius"]'
+          - '["calculate-release-dates-and-delius"]'
           - '["cas2-and-delius"]'
           - '["cas3-and-delius"]'
           - '["common-platform-and-delius"]'
@@ -72,7 +73,7 @@ on:
           - '["unpaid-work-and-delius"]'
           - '["warrant-risk-assessment-and-delius"]'
           - '["workforce-allocations-to-delius"]'
-          # Add new projects in alphabetical order above.
+          # ^ add new projects here (do not change this line - it is used by the project bootstrap workflow)
           # GitHub Actions doesn't support dynamic choices, we must add each project here to enable manual deployments
           # See https://github.com/community/community/discussions/11795
 
