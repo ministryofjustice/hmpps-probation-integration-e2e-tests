@@ -38,7 +38,7 @@ export const waitForJS = (page: Page, timeout = 0) => {
 export const waitForAjax = async (page: Page): Promise<void> => {
     try {
         // wait up to 500ms for a request to start
-        await expect(page.locator('.ajax-loading')).toBeAttached({ timeout: 500 })
+        await expect(page.locator('.ajax-loading')).toBeAttached({ timeout: 1000 })
     } catch {
         // no request fired - maybe the previous value didn't change, or this is not a dynamic field
     }
