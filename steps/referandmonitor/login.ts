@@ -1,8 +1,10 @@
 import { type Page, expect } from '@playwright/test'
+import { selectNomisDeliusOrPartnerAccount } from '../hmpps-auth/login'
 
 export const loginAsPractitioner = async (page: Page) => {
     await page.goto(process.env.REFERANDMONITOR_URL)
     await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/)
+    await selectNomisDeliusOrPartnerAccount(page)
     await page.fill('#username', process.env.DELIUS_USERNAME!)
     await page.fill('#password', process.env.DELIUS_PASSWORD!)
     await page.click('#submit')
@@ -12,6 +14,7 @@ export const loginAsPractitioner = async (page: Page) => {
 export const loginAsSupplier = async (page: Page) => {
     await page.goto(process.env.REFERANDMONITOR_URL)
     await expect(page).toHaveTitle(/HMPPS Digital Services - Sign in/)
+    await selectNomisDeliusOrPartnerAccount(page)
     await page.fill('#username', process.env.REFERANDMONITOR_SUPPLIER_USERNAME!)
     await page.fill('#password', process.env.REFERANDMONITOR_SUPPLIER_PASSWORD!)
     await page.click('#submit')
