@@ -3,8 +3,10 @@ import { login as deliusLogin } from '../../steps/delius/login'
 import { login as hmppsLogin } from '../../steps/hmpps-auth/login'
 import { deliusPerson } from '../../steps/delius/utils/person'
 import { createOffender } from '../../steps/delius/offender/create-offender'
+import { deleteOffender } from '../../steps/delius/offender/delete-offender'
 import { createRestrictions } from '../../steps/delius/restriction/create-restrictions'
 import { slow } from '../../steps/common/common'
+import { data } from '../../test-data/test-data'
 import {
     getFutureAppointments,
     getName,
@@ -29,18 +31,28 @@ const restrictedUser = 'NDELIUS01'
 test.describe('standard case', () => {
     test.describe.configure({ mode: 'default' })
 
-    let page: Page
+    let setupPage: Page | undefined
+    let crn: string | undefined
     let testCase: StandardCase
 
     test.beforeAll(async ({ browser }) => {
         slow(12)
-        page = await browser.newPage()
-        await deliusLogin(page)
-        testCase = await createStandardCase(page)
+        setupPage = await browser.newPage()
+        await deliusLogin(setupPage)
+        const person = deliusPerson()
+        crn = await createOffender(setupPage, { person, providerName: data.teams.genericTeam.provider })
+        testCase = await createStandardCase(setupPage, crn, person)
     })
 
     test.afterAll(async () => {
-        await page?.close()
+        try {
+            if (crn) {
+                await deliusLogin(setupPage)
+                await deleteOffender(setupPage, crn)
+            }
+        } finally {
+            await setupPage?.close()
+        }
     })
 
     test('returns the person name', async () => {

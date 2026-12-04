@@ -1,7 +1,6 @@
 import { type Page } from '@playwright/test'
 import { DateTime } from 'luxon'
-import { deliusPerson } from '../delius/utils/person'
-import { createOffender } from '../delius/offender/create-offender'
+import { type Person } from '../delius/utils/person'
 import { createCommunityEvent } from '../delius/event/create-event'
 import { createRequirementForEvent } from '../delius/requirement/create-requirement'
 import { buildAddress, createAddress } from '../delius/address/create-address'
@@ -23,23 +22,25 @@ const appointmentSchedule: { when: AppointmentTiming; daysFromNow: number; hour:
 
 export interface StandardCase {
     crn: string
-    person: ReturnType<typeof deliusPerson>
+    person: Person
     address: ReturnType<typeof buildAddress>
     eventDate: DateTime
     appointments: { when: AppointmentTiming; date: DateTime }[]
 }
 
 /**
- * Creates an offender with an address, a community order, curfew / RAR / unpaid work requirements
- * and a mix of past (attended) and future appointments.
+ * Adds an address, a community order, curfew / RAR / unpaid work requirements
+ * and a mix of past (attended) and future appointments to an existing offender.
  */
-export const createStandardCase = async (page: Page): Promise<StandardCase> => {
+export const createStandardCase = async (
+    page: Page,
+    crn: string,
+    person: StandardCase['person']
+): Promise<StandardCase> => {
     const team = data.teams.genericTeam
     const now = DateTime.local()
     const eventDate = now.minus({ days: 30 })
 
-    const person = deliusPerson()
-    const crn = await createOffender(page, { person, providerName: team.provider })
     const address = buildAddress()
     await createAddress(page, crn, address)
 
