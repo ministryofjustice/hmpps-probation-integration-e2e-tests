@@ -18,6 +18,7 @@ export async function createRequirementForEvent(
             category: string
             subCategory: string
             length?: string
+            secondLength?: string
         }
     }
 ) {
@@ -31,6 +32,9 @@ export async function createRequirementForEvent(
     await selectOption(page, '#team\\:selectOneMenu', team?.name)
     if (requirement.length) {
         await page.fill('#length\\:prependedInputText', requirement.length)
+    }
+    if (requirement.secondLength) {
+        await page.locator('[id="secondLength:prependedInputText"]').fill(requirement.secondLength)
     }
     await page.locator('input', { hasText: 'Add' }).click()
     await page.locator('input', { hasText: 'Save' }).click()
