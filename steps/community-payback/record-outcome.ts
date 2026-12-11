@@ -143,8 +143,8 @@ export async function findAnIndividualPlacement(
     await selectOption(page, '#provider', provider)
     await selectOption(page, '#team', teamName)
     await page.getByRole('button', { name: 'Apply filters' }).click()
-    await page.getByRole('link', { name: 'Missing outcomes' }).click()
-    await page.getByRole('link', { name: 'Missing outcomes' }).click()
+    await page.getByRole('button', { name: 'Missing outcomes', exact: true }).click()
+    await page.getByRole('button', { name: 'Missing outcomes', exact: true }).click()
     await page.locator('//td[@class="govuk-table__cell"]/a').first().click()
     // Add appointment
     await page.getByRole('link', { name: 'Add an appointment' }).click()
@@ -218,9 +218,8 @@ export async function findAnAppointment(page: Page, provider: string, excludedCr
         // Sort by date to find the most recent appointments
         const dateSort = page
             .getByRole('columnheader')
-            .filter({ has: page.getByRole('link', { name: 'Date', exact: true }) })
-            .getByRole('link')
-        await dateSort.click()
+            .filter({ has: page.getByRole('button', { name: 'Date', exact: true }) })
+            .getByRole('button', { name: 'Date', exact: true })
         await dateSort.click()
     }
     await expect(page.getByRole('heading', { name: 'Adjust travel time', exact: true })).toBeVisible()
