@@ -38,7 +38,7 @@ test('Create a pre-sentence report', async ({ page }) => {
     // When I complete the pre-sentence report in the popup window
     // Start waiting for popup before clicking. Note no await.
     const popupPromise = page.waitForEvent('popup')
-    await page.locator('#documentTable\\:0\\:openExternalButton').click()
+    await page.locator('#documentTable\\:0\\:openExternalButtonPsr').click()
     const popup = await popupPromise
     const pageTitle = popup.locator('h1.govuk-heading-xl')
     await popup.locator('//h1[contains(text(), "Write a pre-sentence report (PSR)")]').isVisible()
@@ -60,12 +60,10 @@ test('Create a pre-sentence report', async ({ page }) => {
 
     // - Offence analysis
     await expect(pageTitle).toContainText(/Offence analysis/)
-    await expect(popup.locator('//tbody/tr[@class="govuk-table__row"]/td[1]')).toContainText(
-        data.events.adjournedForFastPreSentenceReport.mainOffence.split(' -')[0]
-    )
-    await expect(popup.locator('//tbody/tr[@class="govuk-table__row"]/td[2]')).toContainText(
-        offenceDate.toLocaleDateString('en-GB')
-    )
+    const offenceName = data.events.adjournedForFastPreSentenceReport.mainOffence.split(' -')[0]
+    const offenceDetails = popup.locator('dd.govuk-summary-list__value').filter({ hasText: offenceName })
+    await expect(offenceDetails).toContainText(offenceName)
+    await expect(offenceDetails).toContainText(offenceDate.toLocaleDateString('en-GB'))
     await popup.locator('#offencesUnderConsideration').fill(faker.lorem.sentence())
     await popup.locator('#offencesPattern').fill(faker.lorem.sentence())
     await popup.locator('text=Save and continue').click()
@@ -90,10 +88,8 @@ test('Create a pre-sentence report', async ({ page }) => {
     await expect(popup.getByRole('heading', { name: 'Sentencing proposal', exact: true })).toBeVisible()
     await popup.locator('#proposedSentence').fill(faker.lorem.sentence())
     await popup.locator('#proposedSentenceRationale').fill(faker.lorem.sentence())
-    await popup.locator('#alternativeSentencingOptions').fill(faker.lorem.sentence())
-    await popup
-        .getByLabel('A custodial sentence is not being considered as the offence does not meet the custodial threshold')
-        .check()
+    // await popup.locator('#alternativeSentencingOptions').fill(faker.lorem.sentence())
+    await popup.locator('#custodialSentenceConsideration-2').check()
     await popup.locator('text=Save and continue').click()
 
     // - Sources of information
