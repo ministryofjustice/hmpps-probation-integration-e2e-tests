@@ -17,30 +17,60 @@ import {
 } from '../../steps/community-payback/record-outcome'
 import { findOffenderByCRN } from '../../steps/delius/offender/find-offender'
 
-test('Find a group session and update record as Attendance Complied', async ({ page }) => {
-    // Given I create a new Offender in nDelius
-    const testData = await createOffenderAndUpwProject(page)
+test.describe.serial('Community payback group session and travel time', () => {
+    let groupSessionCrn: string | undefined
 
-    // And I create a new event and allocate the case to the project
-    await createEventAndAllocateCaseToProject(page, testData.crn, testData.project.projectName)
+    test('Find a group session and update record as Attendance Complied', async ({ page }) => {
+        // Given I create a new Offender in nDelius
+        const testData = await createOffenderAndUpwProject(page)
+        groupSessionCrn = testData.crn
 
-    // Find a group session and update the record as Attendance Complied
-    await loginAsCaseAdmin(page)
-    await findGroupSession(
-        page,
-        testData.crn,
-        testData.person,
-        testData.project.projectName,
-        data.teams.unpaidWorkTestTeam.provider,
-        data.teams.unpaidWorkTestTeam.name
-    )
-    await recordAttendanceCompliedOutcome(page)
+        // And I create a new event and allocate the case to the project
+        await createEventAndAllocateCaseToProject(
+            page,
+            testData.crn,
+            testData.project.projectName,
+            data.teams.unpaidWorkTestTeam,
+            undefined,
+            { ...data.requirements.unpaidWork, length: '300' }
+        )
 
-    // Log in to Delius to confirm record has been updated correctly
-    await deliusLogin(page)
-    await navigateToUnpaidWork(page, testData.crn)
-    await page.getByRole('button', { name: 'Worksheet summary' }).click()
-    await expect(page.locator('#appointmentsTable')).toContainText(/Attended - Complied/)
+        // Find a group session and update the record as Attendance Complied
+        await loginAsCaseAdmin(page)
+        await findGroupSession(
+            page,
+            testData.crn,
+            testData.person,
+            testData.project.projectName,
+            data.teams.unpaidWorkTestTeam.provider,
+            data.teams.unpaidWorkTestTeam.name
+        )
+        await recordAttendanceCompliedOutcome(page)
+
+        // Log in to Delius to confirm record has been updated correctly
+        await deliusLogin(page)
+        await navigateToUnpaidWork(page, testData.crn)
+        await page.getByRole('button', { name: 'Worksheet summary' }).click()
+        await expect(page.locator('#appointmentsTable')).toContainText(/Attended - Complied/)
+    })
+
+    test('Adjust travel time hours', async ({ page }) => {
+        if (!groupSessionCrn) {
+            throw new Error('The group session test must create a CRN before adjusting travel time')
+        }
+
+        const team = data.teams.unpaidWorkTestTeam
+        await loginAsCaseAdmin(page)
+        const hours = 1
+        const minutes = 0
+        await findAndAdjustTravelTime(page, team.provider, hours, minutes, { crn: groupSessionCrn })
+
+        await deliusLogin(page)
+        await navigateToUnpaidWork(page, groupSessionCrn)
+        await page.getByRole('button', { name: 'Adjustment' }).click()
+        const minutesText = minutes === 0 ? '00' : minutes
+        await expect(page.locator('#currentAdjustmentsTable')).toContainText(RegExp(`-${hours}:${minutesText}`, 'i'))
+    })
 })
 
 test('Find individual & group placements with a host partner and update record as Attendance Complied', async ({
@@ -92,21 +122,6 @@ test('Find a group session and update record as Unacceptable Absence', async ({ 
     await expect(page.locator('#appointmentsTable')).toContainText(/Unacceptable Absence/)
 })
 
-test('Adjust travel time hours', async ({ page }) => {
-    // Adjust travel time hours for a case
-    await loginAsCaseAdmin(page)
-    const hours = 1
-    const minutes = 0
-    const crn = await findAndAdjustTravelTime(page, data.teams.unpaidWorkTestTeam.provider, hours, minutes)
-
-    // Log in to Delius to confirm the travel time adjustment has been updated correctly
-    await deliusLogin(page)
-    await navigateToUnpaidWork(page, crn)
-    await page.getByRole('button', { name: 'Adjustment' }).click()
-    const minutesText = minutes === 0 ? '00' : minutes
-    await expect(page.locator('#currentAdjustmentsTable')).toContainText(RegExp(`-${hours}:${minutesText}`, 'i'))
-})
-
 const createOffenderAndUpwProject = async (
     page: Page,
     team: Team = data.teams.unpaidWorkTestTeam,
@@ -132,13 +147,14 @@ const createEventAndAllocateCaseToProject = async (
     crn: string,
     projectName: string,
     team: Team = data.teams.unpaidWorkTestTeam,
-    projectType?: string
+    projectType?: string,
+    requirement: { category: string; subCategory: string; length?: string } = data.requirements.unpaidWork
 ) => {
     await createCommunityEvent(page, { crn, allocation: { team } })
 
     await createRequirementForEvent(page, {
         crn,
-        requirement: data.requirements.unpaidWork,
+        requirement,
         team,
     })
 

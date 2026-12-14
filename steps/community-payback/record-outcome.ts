@@ -51,17 +51,21 @@ export async function findAndAdjustTravelTime(
     provider: string,
     hours: number,
     minutes: number,
-    maxAttempts = 20
+    { crn: targetCrn, maxAttempts = 20 }: { crn?: string; maxAttempts?: number } = {}
 ): Promise<string> {
     const excludedCrns: string[] = []
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const crn = await findAnAppointment(page, provider, excludedCrns)
+    const attempts = targetCrn ? 1 : maxAttempts
+    for (let attempt = 0; attempt < attempts; attempt++) {
+        const crn = await findAnAppointment(page, provider, excludedCrns, targetCrn)
         if (await adjustTravelTime(page, hours, minutes)) {
             return crn
         }
+        if (targetCrn) {
+            throw new Error(`No eligible travel-time appointment found for CRN ${targetCrn}`)
+        }
         excludedCrns.push(crn)
     }
-    throw new Error(`No eligible travel-time appointment found after ${maxAttempts} attempts`)
+    throw new Error(`No eligible travel-time appointment found after ${attempts} attempts`)
 }
 
 export async function adjustTravelTime(page: Page, hours: number, minutes: number) {
@@ -210,7 +214,12 @@ async function findOnPaginatedResults(page: Page, target: Locator, description: 
     }
 }
 
-export async function findAnAppointment(page: Page, provider: string, excludedCrns: string[] = []) {
+export async function findAnAppointment(
+    page: Page,
+    provider: string,
+    excludedCrns: string[] = [],
+    targetCrn?: string
+) {
     if (excludedCrns.length === 0) {
         await page.getByRole('link', { name: 'Record travel time', exact: true }).click()
         await selectOption(page, '#provider', provider)
@@ -221,9 +230,13 @@ export async function findAnAppointment(page: Page, provider: string, excludedCr
             .filter({ has: page.getByRole('button', { name: 'Date', exact: true }) })
             .getByRole('button', { name: 'Date', exact: true })
         await dateSort.click()
+        await dateSort.click()
     }
     await expect(page.getByRole('heading', { name: 'Adjust travel time', exact: true })).toBeVisible()
     let rows = page.getByRole('row').filter({ has: page.getByRole('link', { name: /^Update\b/ }) })
+    if (targetCrn) {
+        rows = rows.filter({ has: page.locator(`a[href^="/people/${targetCrn}/appointment/"]`) })
+    }
     for (const crn of excludedCrns) {
         rows = rows.filter({ hasNot: page.locator(`a[href^="/people/${crn}/appointment/"]`) })
     }
