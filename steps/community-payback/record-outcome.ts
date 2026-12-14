@@ -214,12 +214,7 @@ async function findOnPaginatedResults(page: Page, target: Locator, description: 
     }
 }
 
-export async function findAnAppointment(
-    page: Page,
-    provider: string,
-    excludedCrns: string[] = [],
-    targetCrn?: string
-) {
+export async function findAnAppointment(page: Page, provider: string, excludedCrns: string[] = [], targetCrn?: string) {
     if (excludedCrns.length === 0) {
         await page.getByRole('link', { name: 'Record travel time', exact: true }).click()
         await selectOption(page, '#provider', provider)
