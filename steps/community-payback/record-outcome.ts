@@ -167,7 +167,7 @@ export async function findAnIndividualPlacement(
     await page.getByRole('button', { name: 'Continue' }).click()
     // Select team
     await page.locator('#team').selectOption('N56CPM')
-    await page.getByRole('button', { name: 'Select team' }).click()
+    // await page.getByRole('button', { name: 'Select team' }).click()
     // Select supervisor
     await page.locator('#supervisor').selectOption('N56A310')
     await page.getByRole('button', { name: 'Continue' }).click()
@@ -253,7 +253,7 @@ export async function addSupervisorDetails(page: Page, teamName: string, supervi
     await page.getByRole('link', { name: 'Update appointment', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Add supervisor details' })).toBeVisible()
     await selectOption(page, '#team', teamName)
-    await page.getByRole('button', { name: 'Select team' }).click()
+    // await page.getByRole('button', { name: 'Select team' }).click()
     await selectOption(page, '#supervisor', supervisor)
     await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByRole('button', { name: 'Continue' }).click()
