@@ -21,6 +21,10 @@ export interface CreateEvent {
         appearanceType?: string
         outcome?: string
         length?: string
+        secondLength?: {
+            value: string
+            unit: 'Days' | 'Months' | 'Weeks' | 'Years'
+        }
         reportType?: string
         mainOffence?: string
         subOffence?: string
@@ -69,6 +73,10 @@ export async function createEvent(page: Page, { crn, allocation, event, date }: 
     }
     if (event.length) {
         await page.fill('#Length', event.length)
+    }
+    if (event.secondLength) {
+        await page.fill('#Length2', event.secondLength.value)
+        await selectOption(page, '#Length2Unit', event.secondLength.unit)
     }
     if (event.reportType) {
         await selectOption(page, '#Report\\:selectOneMenu', event.reportType)
