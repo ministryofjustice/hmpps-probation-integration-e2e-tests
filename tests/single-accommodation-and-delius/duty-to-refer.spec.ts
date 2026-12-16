@@ -14,6 +14,7 @@ import { findContactsByCRN } from '../../steps/delius/contact/find-contacts'
 import { refreshUntil } from '../../steps/delius/utils/refresh'
 
 test('Creating and accepting a Duty to Refer referral in FAMA updates Delius', async ({ page, context }) => {
+    test.setTimeout(300_000)
     // Given a new person in Delius with settled accommodation
     await deliusLogin(page)
     const person = deliusPerson()

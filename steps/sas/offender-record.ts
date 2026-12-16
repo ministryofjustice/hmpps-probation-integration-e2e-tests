@@ -6,6 +6,9 @@ export const searchForPerson = async (page: Page, crn: string, person: { firstNa
     await page.getByRole('button', { name: /Apply filters/ }).click()
 
     const personLink = page.getByRole('link', { name: `${person.lastName}, ${person.firstName}` })
-    await refreshUntil(page, () => expect(personLink).toBeVisible())
+    await refreshUntil(page, () => expect(personLink).toBeVisible({ timeout: 1_000 }), {
+        timeout: 120_000,
+        intervals: [1_000, 2_000, 5_000],
+    })
     await personLink.click()
 }

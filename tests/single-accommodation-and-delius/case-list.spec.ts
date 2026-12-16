@@ -11,6 +11,7 @@ import { createAndBookPrisoner, releasePrisoner } from '../../steps/api/dps/pris
 import { createCustodialEvent } from '../../steps/delius/event/create-event'
 
 test('Create person and check the record is updated on FAMA', async ({ page }) => {
+    test.setTimeout(300_000)
     // Given a new person in Delius
     await deliusLogin(page)
     const person = deliusPerson()
