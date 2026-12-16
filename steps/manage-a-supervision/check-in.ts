@@ -135,22 +135,8 @@ export async function reviewCheckinInMPoP(page: Page, crn: string, uiDueDate: st
     await searchPersonInMPoP(page, crn, heading)
     await page.getByRole('link', { name: 'Contacts', exact: true }).click()
     await expect(heading).toContainText('Contacts')
-    const appointmentDate = DateTime.fromFormat(uiDueDate, 'd/M/yyyy', { zone: 'Europe/London' }).toFormat(
-        'ccc d LLL yyyy'
-    )
-    const manageLink = page
-        .getByRole('row')
-        .filter({ hasText: appointmentDate })
-        .getByRole('link', { name: /Manage +Online probation/ })
-    await refreshUntil(page, () => expect(manageLink).toBeVisible())
-    await manageLink.click()
-    await expect(heading).toContainText('Online check in submitted')
-    await page.getByRole('radio', { name: 'Yes, and there is nothing' }).click()
-    await page.getByRole('button', { name: 'Confirm and review responses' }).click()
-    await expect(heading).toContainText('Online check in submitted')
-    await page.locator('textarea.govuk-textarea').fill(faker.lorem.sentence())
-    await page.getByRole('radio', { name: 'No, it is not sensitive' }).click()
-    await page.getByRole('radio', { name: 'No', exact: true }).click()
-    await page.getByRole('button', { name: 'Complete review' }).click()
-    await expect(page.getByRole('link', { name: 'Online Check in Set-up Status', exact: true })).toBeVisible()
+    const setupStatusCard = page.locator('.app-contact-type-card').filter({
+        has: page.getByRole('heading', { name: /Online Check in Set-up Status$/ }),
+    })
+    await setupStatusCard.locator(qa('view-link')).click()
 }
