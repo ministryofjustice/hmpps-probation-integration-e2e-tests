@@ -260,30 +260,74 @@ export async function updateReferralStatusToAwaitingAllocation(
     await expect(page.locator('.moj-timeline__description').first()).toContainText('Awaiting allocation')
 }
 
-export async function updateReferralStatus(page: Page) {
+export async function updateReferralStatus(page: Page, crn: string) {
     await page.getByRole('button', { name: 'Update referral' }).click()
     await page.getByRole('button', { name: 'Update status' }).click()
 
     await page.locator('#started-or-completed').click()
     await page.getByRole('button', { name: 'Continue' }).click()
-
-    await page.locator('#more-details').fill(faker.lorem.sentence())
+    await page.getByRole('button', { name: 'Go to group' }).click()
+    await page.getByRole('button', { name: /Pre-group one-to-ones.*Show/ }).click()
+    await page.getByRole('link', { name: 'Schedule a pre-group session' }).click()
+    await page.getByRole('radio', { name: 'Pre-group one-to-one', exact: true }).check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.locator('#session-details-start-time-hour').fill('09')
+    await page.locator('#session-details-start-time-minute').fill('30')
+    await page.locator('#session-details-start-time-part-of-day').selectOption('AM')
+    await page.locator('#session-details-end-time-hour').fill('09')
+    await page.locator('#session-details-end-time-minute').fill('45')
+    await page.locator('#session-details-end-time-part-of-day').selectOption('AM')
+    await page
+        .locator('.govuk-radios__item')
+        .filter({ has: page.getByText(crn, { exact: true }) })
+        .getByRole('radio')
+        .check()
+    await page.locator('#session-details-facilitator-0').fill('AccreditedProgrammes TestUser')
+    await page.getByRole('option', { name: 'AccreditedProgrammes TestUser' }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Create session' }).click()
+    await page
+        .getByRole('link', { name: /: Pre-group one-to-one$/ })
+        .filter({ hasText: crn })
+        .click()
+    await page.getByRole('button', { name: 'Update attendance and notes' }).click()
+    await page.locator('input[value="ATTC"]').check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.locator('#record-session-attendance-notes').fill('Test notes')
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Submit attendance and update status' }).click()
+    await expect(page.getByRole('region', { name: /success: Attendance recorded/ })).toContainText(
+        `Their referral status is now 'On programme'.`
+    )
+    await page.getByRole('link', { name: 'Groups' }).click()
+    await page.getByRole('link', { name: /AutoTestGroup/ }).click()
+    await page.getByRole('link', { name: 'Sessions and attendance', exact: true }).click()
+    await page
+        .getByRole('link', { name: /: Post-programme review$/ })
+        .filter({ hasText: crn })
+        .click()
+    await page.getByRole('button', { name: 'Update attendance and notes' }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByRole('button', { name: 'Submit' }).click()
 }
 
 export async function updateReferralStatusToOnProgramme(page: Page, person: Person, crn: string) {
     await findCase(page, person, crn)
-    await updateReferralStatus(page)
-    await expect(page.locator('.moj-alert__content h2')).toContainText('Referral status updated')
-    await expect(page.locator('.moj-alert__content')).toContainText(
-        `${person.firstName} ${person.lastName}'s referral status is now On programme.`
+    await updateReferralStatus(page, crn)
+
+    await expect(page.getByRole('region', { name: /success: Attendance recorded/ })).toContainText(
+        `Attendance recorded for ${person.firstName} ${person.lastName}.`
     )
-    await expect(page.locator('.moj-timeline__description').first()).toContainText('On programme')
 }
 
 export async function updateReferralStatusToComplete(page: Page, person: Person, crn: string) {
     await findCase(page, person, crn)
-    await updateReferralStatus(page)
+    await page.getByRole('button', { name: 'Update referral' }).click()
+    await page.getByRole('button', { name: 'Update status' }).click()
+
+    await page.locator('#started-or-completed').click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Submit' }).click()
     await expect(page.locator('.moj-alert__content h2')).toContainText('Referral status updated')
     await expect(page.locator('.moj-alert__content')).toContainText(
         `${person.firstName} ${person.lastName}'s referral status is now Programme complete.`
