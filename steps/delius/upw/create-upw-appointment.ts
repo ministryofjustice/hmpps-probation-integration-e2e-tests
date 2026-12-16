@@ -15,6 +15,7 @@ interface Options {
     supervisorName?: string
     projectType: string
     allocation?: string
+    contactOutcome?: string
 }
 
 export default async function createUpwAppointment(
@@ -31,6 +32,7 @@ export default async function createUpwAppointment(
         supervisorName = 'Unallocated',
         projectType,
         allocation,
+        contactOutcome,
     }: Options
 ): Promise<void> {
     await findEventByCRN(page, crn, eventNumber)
@@ -58,6 +60,10 @@ export default async function createUpwAppointment(
 
     if (endTime) {
         await page.fill('#endTime\\:timePicker', endTime)
+    }
+
+    if (contactOutcome) {
+        await selectOption(page, '#contactOutcome\\:selectOneMenu', contactOutcome)
     }
 
     await selectOption(page, '#supervisorTeam\\:selectOneMenu', teamName)
