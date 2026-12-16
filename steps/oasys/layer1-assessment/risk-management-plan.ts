@@ -44,7 +44,7 @@ export const completeRiskManagementPlan = async (page: Page) => {
     await page.locator('#area_of_need-6').check()
     await page.getByRole('button', { name: 'Continue' }).click()
     // Add a goal into text box
-    await page.locator('#goal_title').fill('I will improve recognising')
+    await page.locator('#goal_title').fill('I will improve')
     await page.getByRole('option').first().click()
     // Click No to relating to other areas
     await page.locator('#is_related_to_other_areas-2').check()
