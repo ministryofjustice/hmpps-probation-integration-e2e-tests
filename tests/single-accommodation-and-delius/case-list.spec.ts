@@ -30,7 +30,7 @@ test('Create person and check the record is updated on FAMA', async ({ page }) =
 
     // Login to SAS to check offender details
     await sasLogin(page)
-    await page.getByRole('link', { name: 'Settled housing secured', exact: true }).click()
+    await page.getByRole('link', { name: 'Search', exact: true }).click()
     await searchForPerson(page, crn, person)
 
     const fullName = person.firstName + ' ' + person.lastName
