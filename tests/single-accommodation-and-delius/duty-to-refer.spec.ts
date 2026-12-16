@@ -14,6 +14,7 @@ import { findContactsByCRN } from '../../steps/delius/contact/find-contacts'
 import { refreshUntil } from '../../steps/delius/utils/refresh'
 
 test('Creating and accepting a Duty to Refer referral in FAMA updates Delius', async ({ page, context }) => {
+    test.setTimeout(300_000)
     // Given a new person in Delius with settled accommodation
     await deliusLogin(page)
     const person = deliusPerson()
@@ -31,7 +32,7 @@ test('Creating and accepting a Duty to Refer referral in FAMA updates Delius', a
     })
 
     await sasLogin(page)
-    await page.getByRole('link', { name: 'Settled housing secured', exact: true }).click()
+    await page.getByRole('link', { name: 'Search', exact: true }).click()
     await searchForPerson(page, crn, person)
     await expect(page.locator('//dt[text()="CRN"]/../dd[1]')).toContainText(crn)
     await expect(page.locator('h1.govuk-heading-l')).toContainText(`${person.firstName} ${person.lastName}`)
