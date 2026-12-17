@@ -3,11 +3,9 @@ import { Person } from '../delius/utils/person'
 import { getWorkingDayForEsupervision, uiDateToIso } from '../delius/utils/date-time'
 import { DateTime } from 'luxon'
 import { login as managePeopleOnProbationLogin } from '../manage-a-supervision/login'
-import { refreshUntil } from '../delius/utils/refresh'
 import { qa } from '../common/common'
 import { createOffenderCheckin } from '../api/esupervision/esupervision'
 import { searchPersonInMPoP } from './application'
-import { faker } from '@faker-js/faker'
 
 export async function registerCaseInMPoP(page: Page, person: Person, crn: string) {
     const uiDueDate = getWorkingDayForEsupervision(1)
@@ -129,7 +127,7 @@ async function enterPersonalDetails(page: Page, person: Person) {
     await page.getByRole('textbox', { name: 'Year' }).fill(dob.year.toString())
 }
 
-export async function reviewCheckinInMPoP(page: Page, crn: string, uiDueDate: string) {
+export async function reviewCheckinInMPoP(page: Page, crn: string) {
     const heading = page.locator(qa('pageHeading'))
     await page.goto(process.env.MANAGE_PEOPLE_ON_PROBATION_URL)
     await searchPersonInMPoP(page, crn, heading)
@@ -138,5 +136,9 @@ export async function reviewCheckinInMPoP(page: Page, crn: string, uiDueDate: st
     const setupStatusCard = page.locator('.app-contact-type-card').filter({
         has: page.getByRole('heading', { name: /Online Check in Set-up Status$/ }),
     })
-    await setupStatusCard.locator(qa('view-link')).click()
+    if (await setupStatusCard.isVisible()) {
+        await setupStatusCard.locator(qa('view-link')).click()
+    } else {
+        await page.getByRole('link', { name: 'View Online Check in Set-up Status' }).click()
+    }
 }
