@@ -138,5 +138,10 @@ export async function reviewCheckinInMPoP(page: Page, crn: string, uiDueDate: st
     const setupStatusCard = page.locator('.app-contact-type-card').filter({
         has: page.getByRole('heading', { name: /Online Check in Set-up Status$/ }),
     })
-    await setupStatusCard.locator(qa('view-link')).click()
+    if (await setupStatusCard.isVisible()){
+        await setupStatusCard.locator(qa('view-link')).click()
+        }
+    else {
+        await page.getByRole('link', { name: 'View Online Check in Set-up Status' }).click()
+    }
 }
