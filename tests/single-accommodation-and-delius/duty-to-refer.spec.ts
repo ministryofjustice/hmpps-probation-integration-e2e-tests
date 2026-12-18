@@ -48,28 +48,33 @@ test('Creating and accepting a Duty to Refer referral in FAMA updates Delius', a
     // Then Delius receives a person contact linking to the recorded referral
     const deliusPage = await context.newPage()
     await deliusLogin(deliusPage)
-    await verifyDutyToReferContact(deliusPage, crn, 'Created', referralUrl)
+    await verifyDutyToReferContact(deliusPage, crn, 'Created', 'Submitted', referralUrl)
 
     // When the local authority accepts the referral, Delius receives an updated contact
     await acceptDutyToRefer(page)
-    await verifyDutyToReferContact(deliusPage, crn, 'Updated', referralUrl)
+    await verifyDutyToReferContact(deliusPage, crn, 'Updated', 'Accepted', referralUrl)
 })
 
 const verifyDutyToReferContact = async (
     page: Page,
     crn: string,
-    status: 'Created' | 'Updated',
+    event: 'Created' | 'Updated',
+    status: 'Submitted' | 'Accepted' | 'Not Accepted' | 'Withdrawn',
     referralUrl: string
 ) => {
     await findContactsByCRN(page, crn)
-    const contactType = `CAS Duty to Refer - ${status}`
+    const contactType = `CAS Duty to Refer - ${event}`
+    const description = `${contactType} - Status: ${status}`
     const contact = page.getByRole('row').filter({
-        has: page.getByText(contactType, { exact: true }),
+        has: page.getByText(description, { exact: true }),
     })
     await refreshUntil(page, () => expect(contact).toBeVisible())
     await contact.getByTitle('Link to view the contact details.').click()
     await expect(page.locator('#content > h1')).toContainText('Contact Details')
     await expect(page.getByText(contactType, { exact: true })).toBeVisible()
+    await expect(page.getByText(description, { exact: true })).toBeVisible()
     await expect(page.locator('[id="relatesTo:outputText"]')).toHaveText('Person')
-    await expect(page.locator('#notes\\:notesFieldHTML')).toContainText(`For more details, click here: ${referralUrl}`)
+    const notes = page.locator('#notes\\:notesFieldHTML')
+    await expect(notes).toContainText(`Status: ${status}`)
+    await expect(notes).toContainText(`For more details, click here: ${referralUrl}`)
 }
