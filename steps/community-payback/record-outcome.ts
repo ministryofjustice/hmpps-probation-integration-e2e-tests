@@ -69,39 +69,19 @@ export async function findAndAdjustTravelTime(
 }
 
 export async function adjustTravelTime(page: Page, hours: number, minutes: number) {
-    if (hours === 1) {
-        await page.locator('#time-2').check()
-    } else {
-        await page.locator('#time').check()
+    await page.getByRole('button', { name: 'Adjust hours' }).click()
+    await page.getByRole('button', { name: 'Choose date' }).click()
+    await page.getByTestId(DateTime.now().toFormat('dd/MM/yyyy')).click()
+    await page.locator('#reasonCode').check()
+    await page.getByRole('textbox', { name: 'Hours' }).fill(hours.toString())
+    await page.getByRole('textbox', { name: 'Minutes' }).fill(minutes.toString())
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByText(DateTime.now().toFormat('LLLL yyyy'))).toBeVisible()
+    if (hours > 0 && minutes === 0) {
+        await expect(page.getByText(hours === 1 ? '1 hour' : `${hours} hours`)).toBeVisible()
     }
-    await page.getByRole('button', { name: 'Credit travel time' }).click()
-
-    const success = page.getByRole('heading', { name: 'Success', exact: true })
-    const validationError = page.getByRole('alert').filter({
-        has: page.getByRole('heading', { name: 'There is a problem', exact: true }),
-    })
-    await expect(success.or(validationError).first()).toBeVisible()
-    if (await validationError.isVisible()) {
-        const message = await validationError.innerText()
-        if (/Credited minutes of '[^']+' exceeds the remaining time required of '[^']+'/.test(message)) {
-            console.log(`Skipping appointment: ${message}`)
-            await page.getByRole('link', { name: 'Back', exact: true }).click()
-            return false
-        }
-        throw new Error(`Travel time credit failed: ${message}`)
-    }
-    await expect(success).toBeVisible()
-    let hoursString = ''
-    let minutesString = ''
-    if (hours > 0) {
-        hoursString = hours === 1 ? ' 1 hour' : ` ${hours} hours`
-    }
-    if (minutes > 0) {
-        minutesString = minutes === 1 ? ' 1 minute' : ` ${minutes} minutes`
-    }
-    await expect(page.locator('.govuk-notification-banner__content')).toContainText(
-        RegExp(` has been adjusted for${hoursString}${minutesString} of travel time.`, 'i')
-    )
+    await page.getByRole('button', { name: 'Submit' }).click()
+    await expect(page.getByText('Adjustment recorded')).toBeVisible()
     await page.getByRole('button', { name: /^Account\b/i }).click()
     await page.getByRole('link', { name: 'Sign out', exact: true }).click()
     return true
@@ -213,39 +193,32 @@ async function findOnPaginatedResults(page: Page, target: Locator, description: 
     }
 }
 
-export async function findAnAppointment(page: Page, provider: string, excludedCrns: string[] = [], targetCrn?: string) {
-    if (excludedCrns.length === 0) {
-        await page.getByRole('link', { name: 'Record travel time', exact: true }).click()
-        await selectOption(page, '#provider', provider)
-        await page.getByRole('button', { name: 'Apply filters' }).click()
-        // Sort by date to find the most recent appointments
-        const dateSort = page
-            .getByRole('columnheader')
-            .filter({ has: page.getByRole('button', { name: 'Date', exact: true }) })
-            .getByRole('button', { name: 'Date', exact: true })
-        await dateSort.click()
-        await dateSort.click()
-    }
-    await expect(page.getByRole('heading', { name: 'Adjust travel time', exact: true })).toBeVisible()
-    let rows = page.getByRole('row').filter({ has: page.getByRole('link', { name: /^Update\b/ }) })
+export async function findAnAppointment(
+    page: Page,
+    provider: string,
+    _excludedCrns: string[] = [],
+    targetCrn?: string
+) {
+    await page.getByRole('link', { name: 'Find a person with a' }).click()
+    const searchBox = page.getByRole('searchbox', { name: 'Find a person with a' })
+    await searchBox.click()
+    await searchBox.fill(targetCrn ?? '')
+    await page.getByRole('button', { name: 'Search' }).click()
+
     if (targetCrn) {
-        rows = rows.filter({ has: page.locator(`a[href^="/people/${targetCrn}/appointment/"]`) })
+        await page.locator(`a[href="/people/${targetCrn}/requirement"]`).click()
+        return targetCrn
     }
-    for (const crn of excludedCrns) {
-        rows = rows.filter({ hasNot: page.locator(`a[href^="/people/${crn}/appointment/"]`) })
-    }
-    const row = rows.first()
-    await findOnPaginatedResults(page, row, 'An untried travel-time appointment')
-    const personLink = row.locator('a[href^="/people/"]')
-    await expect(personLink).toHaveAttribute('href', /^\/people\/[A-Z]\d{6}\/appointment\//)
+
+    const personLink = page.locator('a[href^="/people/"][href$="/requirement"]').first()
+    await expect(personLink).toBeVisible()
     const href = await personLink.getAttribute('href')
-    const match = href?.match(/^\/people\/([A-Z]\d{6})\/appointment\//)
+    const match = href?.match(/^\/people\/([A-Z]\d{6})\/requirement$/)
     if (!match) {
-        throw new Error('Appointment person link must contain a CRN')
+        throw new Error('Requirement person link must contain a CRN')
     }
-    const crn = match[1]
-    await row.getByRole('link', { name: /^Update\b/ }).click()
-    return crn
+    await personLink.click()
+    return match[1]
 }
 
 export async function addSupervisorDetails(page: Page, teamName: string, supervisor: string) {
