@@ -73,6 +73,7 @@ on:
           - '["unpaid-work-and-delius"]'
           - '["warrant-risk-assessment-and-delius"]'
           - '["workforce-allocations-to-delius"]'
+          - '["knowledge-base-and-delius"]'
           # ^ add new projects here (do not change this line - it is used by the project bootstrap workflow)
           # GitHub Actions doesn't support dynamic choices, we must add each project here to enable manual deployments
           # See https://github.com/community/community/discussions/11795
