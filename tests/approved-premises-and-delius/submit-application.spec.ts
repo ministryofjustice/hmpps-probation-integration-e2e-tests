@@ -15,7 +15,6 @@ import { login as approvedPremisesLogin, navigateToApplications } from '../../st
 import { submitAPApplication } from '../../steps/cas1-approved-premises/applications/submit-application-full'
 import { reallocateApplication } from '../../steps/cas1-approved-premises/applications/reallocate'
 import { assessApplication } from '../../steps/cas1-approved-premises/applications/assess-application'
-import { slow } from '../../steps/common/common'
 import { signAndlock } from '../../steps/oasys/layer3-assessment/sign-and-lock'
 import { createRegistration } from '../../steps/delius/registration/create-registration'
 

@@ -1,4 +1,4 @@
-import { APIRequestContext, expect, request } from '@playwright/test'
+import { APIRequestContext, request } from '@playwright/test'
 import { getToken } from '../auth/get-token'
 
 async function getContext(): Promise<APIRequestContext> {

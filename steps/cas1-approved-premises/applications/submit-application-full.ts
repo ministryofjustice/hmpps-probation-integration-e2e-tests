@@ -1,7 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { enterCRN } from './enter-crn'
 import { selectSentenceType } from './select-sentence-type'
-import { selectSituationOption } from './select-situation-option'
 import { selectReleaseDateKnownStatus } from './release-date-known-status'
 import { confirmPlacementStartdate } from './placement-start-date'
 import { selectAPPlacementPurpose } from './ap-placement-purpose'

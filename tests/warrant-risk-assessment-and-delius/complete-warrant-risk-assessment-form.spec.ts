@@ -25,7 +25,7 @@ test('Complete a Warrant Risk Assessment Form', async ({ page }, testInfo) => {
     await createAddress(page, crn, address)
     await createCustodialEvent(page, { crn })
     await createNsiForEvent(page, crn, 1, { type: 'Court Work Requests', subType: 'Appeal' })
-    await openNsiForUpdate(page)
+    await page.getByRole('link', { name: 'update' }).first().click()
 
     // When I create and publish a Warrant Risk Assessment Form
     await createDocumentFromTemplate(page, 'Warrant Risk Assessment Service')
