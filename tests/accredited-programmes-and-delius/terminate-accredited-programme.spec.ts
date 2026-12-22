@@ -17,7 +17,6 @@ import {
     updateReferralStatusToComplete,
     updateReferralStatusToOnProgramme,
 } from '../../steps/accredited-programmes/application'
-import { slow } from '../../steps/common/common'
 import { signAndlock } from '../../steps/oasys/layer3-assessment/sign-and-lock.js'
 import { createRequirementForEvent } from '../../steps/delius/requirement/create-requirement'
 import { data } from '../../test-data/test-data'
