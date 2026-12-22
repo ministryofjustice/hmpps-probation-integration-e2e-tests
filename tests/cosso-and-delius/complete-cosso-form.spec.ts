@@ -8,7 +8,7 @@ import { deleteOffender } from '../../steps/delius/offender/delete-offender'
 import { buildAddress, createAddress } from '../../steps/delius/address/create-address'
 import { setMobileNumber } from '../../steps/delius/offender/update-offender'
 import { createCustodialEvent } from '../../steps/delius/event/create-event'
-import { createNsiForEvent, openNsiForUpdate } from '../../steps/delius/event/create-nsi'
+import { createNsiForEvent } from '../../steps/delius/event/create-nsi'
 import { createDocumentFromTemplate } from '../../steps/delius/document/create-document'
 import { getPdfText } from '../../steps/delius/utils/pdf-utils'
 import { refreshUntil } from '../../steps/delius/utils/refresh'
@@ -28,7 +28,7 @@ test('Complete a CO SSO breach report', async ({ page }) => {
     await setMobileNumber(page, crn, mobileNumber)
     await createCustodialEvent(page, { crn })
     await createNsiForEvent(page, crn, 1, { type: 'Court Work Requests', subType: 'Appeal' })
-    await openNsiForUpdate(page)
+    await page.getByRole('link', { name: 'update' }).first().click()
 
     // When I create and publish a CO SSO breach report
     await createDocumentFromTemplate(page, 'Breach Report CO SSO Service')
